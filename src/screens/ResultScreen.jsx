@@ -29,7 +29,7 @@ function saveRecent(item) {
 }
 
 /* ─── Postcode modal ────────────────────────────────────────────────────────── */
-const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i;
+const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
 
 function PostcodeModal({ current, onSave, onClose }) {
   const [value, setValue] = useState(current || "");
@@ -209,7 +209,14 @@ function SubmissionModal({ barcode, onClose }) {
               {[["name","Product name *",true,200],["brand","Brand",false,100],["barcode","Barcode",false,20]].map(([k,label,req,max]) => (
                 <label key={k} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   <span style={{ fontSize: 13, fontWeight: 500, color: "#374151" }}>{label}</span>
-                  <input className="input-base" required={req} maxLength={max} value={form[k]} onChange={(e) => setForm({...form,[k]:e.target.value})} />
+                  <input
+                    className="input-base"
+                    required={req}
+                    maxLength={max}
+                    value={form[k]}
+                    onChange={(e) => setForm({...form,[k]: k === "barcode" ? e.target.value.replace(/[^0-9]/g, "") : e.target.value})}
+                    inputMode={k === "barcode" ? "numeric" : undefined}
+                  />
                 </label>
               ))}
               <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>

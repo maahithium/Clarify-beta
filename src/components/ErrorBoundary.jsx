@@ -81,7 +81,6 @@ export default class ErrorBoundary extends Component {
             className="btn-primary"
             onClick={() => {
               this.setState({ hasError: false });
-              window.location.hash = "#/";
               window.location.reload();
             }}
           >
