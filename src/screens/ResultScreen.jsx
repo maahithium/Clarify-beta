@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import {
   doc,
@@ -29,8 +29,21 @@ function saveRecent(item) {
 }
 
 /* ─── Postcode modal ────────────────────────────────────────────────────────── */
+const UK_POSTCODE_RE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+
 function PostcodeModal({ current, onSave, onClose }) {
   const [value, setValue] = useState(current || "");
+  const [error, setError] = useState(null);
+
+  function handleSave() {
+    const trimmed = value.trim();
+    if (trimmed && !UK_POSTCODE_RE.test(trimmed)) {
+      setError("Please enter a valid UK postcode (e.g. SW1A 1AA).");
+      return;
+    }
+    onSave(trimmed);
+    onClose();
+  }
 
   return (
     <div
@@ -51,13 +64,17 @@ function PostcodeModal({ current, onSave, onClose }) {
           className="input-base"
           placeholder="e.g. SW1A 1AA"
           value={value}
-          onChange={(e) => setValue(e.target.value.toUpperCase())}
-          style={{ marginBottom: 12 }}
+          onChange={(e) => { setValue(e.target.value.toUpperCase()); setError(null); }}
+          maxLength={8}
+          style={{ marginBottom: error ? 4 : 12 }}
         />
+        {error && (
+          <p style={{ color: "#B91C1C", fontSize: 12, margin: "0 0 8px" }}>{error}</p>
+        )}
         <div style={{ display: "flex", gap: 8 }}>
           <button
             className="btn-primary"
-            onClick={() => { onSave(value.trim()); onClose(); }}
+            onClick={handleSave}
             style={{ flex: 1 }}
           >
             Save
@@ -122,6 +139,7 @@ function FlagModal({ productId, onClose }) {
             <textarea
               className="input-base"
               rows={4}
+              maxLength={500}
               placeholder="Describe what's wrong…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -188,10 +206,17 @@ function SubmissionModal({ barcode, onClose }) {
         ) : (
           <form onSubmit={handleSubmit}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              {[["name","Product name *",true],["brand","Brand",false],["barcode","Barcode",false]].map(([k,label,req]) => (
+              {[["name","Product name *",true,200],["brand","Brand",false,100],["barcode","Barcode",false,20]].map(([k,label,req,max]) => (
                 <label key={k} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                   <span style={{ fontSize: 13, fontWeight: 500, color: "#374151" }}>{label}</span>
-                  <input className="input-base" required={req} value={form[k]} onChange={(e) => setForm({...form,[k]:e.target.value})} />
+                  <input
+                    className="input-base"
+                    required={req}
+                    maxLength={max}
+                    value={form[k]}
+                    onChange={(e) => setForm({...form,[k]: k === "barcode" ? e.target.value.replace(/[^0-9]/g, "") : e.target.value})}
+                    inputMode={k === "barcode" ? "numeric" : undefined}
+                  />
                 </label>
               ))}
               <label style={{ display: "flex", flexDirection: "column", gap: 4 }}>
@@ -341,7 +366,7 @@ export default function ResultScreen() {
           category: productData.category,
           statuses: enriched.map((c) => c.status),
         });
-      } catch (err) {
+      } catch {
         setError("Could not load product data. Please try again.");
       } finally {
         setLoading(false);
@@ -415,11 +440,15 @@ export default function ResultScreen() {
 
   function handleShare() {
     const url = window.location.href;
-    navigator.clipboard.writeText(url).then(() => {
-      setToast("Link copied!");
-    }).catch(() => {
-      setToast("Link copied!");
-    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        setToast("Link copied!");
+      }).catch(() => {
+        setToast("Could not copy link.");
+      });
+    } else {
+      setToast("Could not copy link.");
+    }
   }
 
   function handleSavePostcode(val) {
@@ -483,7 +512,6 @@ export default function ResultScreen() {
             <div style={{ margin: "20px 0", display: "flex", alignItems: "center", gap: 8, color: "#6B7280", fontSize: 14 }}>
               <div style={{ width: 16, height: 16, border: "2px solid #E5E7EB", borderTopColor: "#1A7A6E", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
               Checking AI…
-              <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
             </div>
           )}
 

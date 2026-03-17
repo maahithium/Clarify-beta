@@ -72,7 +72,7 @@ function SubmissionModal({ initialName = "", onClose }) {
         submittedAt: new Date(),
       });
       setDone(true);
-    } catch (err) {
+    } catch {
       setError("Failed to submit. Please try again.");
     } finally {
       setSubmitting(false);
@@ -189,6 +189,7 @@ function SubmissionModal({ initialName = "", onClose }) {
                 <input
                   className="input-base"
                   required
+                  maxLength={200}
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Coca-Cola 500ml"
@@ -202,6 +203,7 @@ function SubmissionModal({ initialName = "", onClose }) {
                 <input
                   className="input-base"
                   value={form.brand}
+                  maxLength={100}
                   onChange={(e) => setForm({ ...form, brand: e.target.value })}
                   placeholder="e.g. Coca-Cola"
                 />
@@ -232,9 +234,10 @@ function SubmissionModal({ initialName = "", onClose }) {
                 <input
                   className="input-base"
                   value={form.barcode}
-                  onChange={(e) => setForm({ ...form, barcode: e.target.value })}
+                  onChange={(e) => setForm({ ...form, barcode: e.target.value.replace(/[^0-9]/g, "") })}
                   placeholder="e.g. 5449000000996"
                   inputMode="numeric"
+                  maxLength={20}
                 />
               </label>
 
@@ -281,20 +284,21 @@ export default function HomeScreen() {
     setSearchLoading(true);
     setSearchError(null);
     try {
-      // Simple prefix search using Firestore range query on name
+      // Case-insensitive prefix search using lowercase field
+      const lower = q.toLowerCase();
       const snap = await getDocs(
         query(
           collection(db, "products"),
-          orderBy("name"),
-          where("name", ">=", q),
-          where("name", "<=", q + "\uf8ff"),
+          orderBy("nameLower"),
+          where("nameLower", ">=", lower),
+          where("nameLower", "<=", lower + "\uf8ff"),
           limit(8)
         )
       );
       const results = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       setSearchResults(results);
       setShowDropdown(true);
-    } catch (err) {
+    } catch {
       setSearchError("Search unavailable. Please try again.");
     } finally {
       setSearchLoading(false);
@@ -454,6 +458,7 @@ export default function HomeScreen() {
                   aria-label="Search products"
                   aria-autocomplete="list"
                   aria-expanded={showDropdown}
+                  maxLength={100}
                 />
               </div>
 

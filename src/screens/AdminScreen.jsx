@@ -146,6 +146,7 @@ function AddProductForm({ submission, onDone, onCancel }) {
     try {
       const productRef = await addDoc(collection(db, "products"), {
         ...form,
+        nameLower: form.name.toLowerCase(),
         createdAt: new Date(),
       });
 
@@ -558,16 +559,22 @@ export default function AdminScreen() {
   }, []);
 
   useEffect(() => {
-    if (!user) { setIsAdmin(user === null ? false : null); return; }
+    let cancelled = false;
     async function checkAdmin() {
+      if (!user) {
+        // user is null (signed out) or undefined (loading)
+        if (!cancelled && user === null) setIsAdmin(false);
+        return;
+      }
       try {
         const adminDoc = await getDoc(doc(db, "admins", user.email));
-        setIsAdmin(adminDoc.exists());
+        if (!cancelled) setIsAdmin(adminDoc.exists());
       } catch {
-        setIsAdmin(false);
+        if (!cancelled) setIsAdmin(false);
       }
     }
     checkAdmin();
+    return () => { cancelled = true; };
   }, [user]);
 
   // Detect mobile

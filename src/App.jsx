@@ -2,13 +2,12 @@ import { useEffect, useState } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
 import { db } from "./firebase";
 import { seedDatabase } from "./seedDatabase";
+import ErrorBoundary from "./components/ErrorBoundary";
 import HomeScreen from "./screens/HomeScreen";
 import ScannerScreen from "./screens/ScannerScreen";
 import ResultScreen from "./screens/ResultScreen";
 import AdminScreen from "./screens/AdminScreen";
-
-// Remove default App.css if it was imported elsewhere
-// (We rely on index.css + Tailwind)
+import NotFoundScreen from "./screens/NotFoundScreen";
 
 export default function App() {
   const [seeding, setSeeding] = useState(true);
@@ -40,7 +39,6 @@ export default function App() {
               margin: "0 auto 12px",
             }}
           />
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
           <p style={{ color: "#9CA3AF", fontSize: 14, margin: 0 }}>Loading Clarify…</p>
         </div>
       </div>
@@ -48,14 +46,17 @@ export default function App() {
   }
 
   return (
-    <HashRouter>
-      <Routes>
-        <Route path="/" element={<HomeScreen />} />
-        <Route path="/scanner" element={<ScannerScreen />} />
-        <Route path="/result/not-found" element={<ResultScreen />} />
-        <Route path="/result/:productId" element={<ResultScreen />} />
-        <Route path="/admin" element={<AdminScreen />} />
-      </Routes>
-    </HashRouter>
+    <ErrorBoundary>
+      <HashRouter>
+        <Routes>
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/scanner" element={<ScannerScreen />} />
+          <Route path="/result/not-found" element={<ResultScreen />} />
+          <Route path="/result/:productId" element={<ResultScreen />} />
+          <Route path="/admin" element={<AdminScreen />} />
+          <Route path="*" element={<NotFoundScreen />} />
+        </Routes>
+      </HashRouter>
+    </ErrorBoundary>
   );
 }
