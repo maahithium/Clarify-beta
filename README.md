@@ -1,6 +1,19 @@
 # Clarify
 
+<p align="center">
+  <img src="public/hero.png" alt="Clarify logo" width="140" />
+</p>
+
 **Know what goes where.** Clarify is a recycling guidance web app that helps UK users identify the correct disposal method for every piece of product packaging.
+
+## Screenshots
+
+| Screen | Description |
+|--------|-------------|
+| **Home** | Search bar and barcode-scan shortcut; recent items listed below. |
+| **Scanner** | Full-screen camera viewfinder with animated scan line and torch toggle. |
+| **Result** | Per-component breakdown showing ♻️ RECYCLABLE, ⚠️ CHECK LOCALLY or 🗑 GENERAL WASTE. |
+| **Admin** | Google-authenticated panel to review community submissions and edit recycling rules. |
 
 ## Features
 

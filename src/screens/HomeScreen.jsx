@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import heroImg from "../assets/hero.png";
 import {
   collection,
   query,
@@ -341,6 +342,16 @@ export default function HomeScreen() {
       <Header />
 
       <main style={{ flex: 1, maxWidth: 720, width: "100%", margin: "0 auto", padding: "32px 16px 48px" }}>
+        {/* Hero image */}
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+          <img
+            src={heroImg}
+            alt="Clarify – layered recycling guidance"
+            style={{ width: 120, height: "auto", userSelect: "none" }}
+            draggable={false}
+          />
+        </div>
+
         {/* Tagline */}
         <p
           style={{
