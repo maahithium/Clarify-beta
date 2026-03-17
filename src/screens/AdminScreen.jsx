@@ -146,6 +146,7 @@ function AddProductForm({ submission, onDone, onCancel }) {
     try {
       const productRef = await addDoc(collection(db, "products"), {
         ...form,
+        nameLower: form.name.toLowerCase(),
         createdAt: new Date(),
       });
 

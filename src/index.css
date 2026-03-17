@@ -61,6 +61,9 @@
     cursor: not-allowed;
     transform: none;
   }
+  .btn-primary:disabled:hover {
+    background-color: #9CA3AF;
+  }
 
   .input-base {
     border: 1.5px solid #E5E7EB;
@@ -85,6 +88,10 @@
     border-radius: 12px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.06);
   }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
 
 @keyframes scan-line {

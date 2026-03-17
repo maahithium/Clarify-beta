@@ -237,6 +237,7 @@ export async function seedDatabase(db) {
 
       const productRef = await addDoc(collection(db, "products"), {
         ...productData,
+        nameLower: productData.name.toLowerCase(),
         createdAt: new Date(),
       });
 

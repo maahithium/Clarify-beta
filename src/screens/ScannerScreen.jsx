@@ -300,7 +300,6 @@ export default function ScannerScreen() {
                 background:
                   "linear-gradient(90deg, transparent 0%, #1A7A6E 30%, #1A7A6E 70%, transparent 100%)",
                 boxShadow: "0 0 8px rgba(26,122,110,0.8)",
-                animation: "scan-line 2s ease-in-out infinite",
               }}
               className="animate-scan"
             />
@@ -333,7 +332,6 @@ export default function ScannerScreen() {
             }}
           />
           <p style={{ color: "white", fontSize: 16 }}>Starting camera…</p>
-          <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
         </div>
       )}
 

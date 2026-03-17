@@ -512,7 +512,6 @@ export default function ResultScreen() {
             <div style={{ margin: "20px 0", display: "flex", alignItems: "center", gap: 8, color: "#6B7280", fontSize: 14 }}>
               <div style={{ width: 16, height: 16, border: "2px solid #E5E7EB", borderTopColor: "#1A7A6E", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
               Checking AI…
-              <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
             </div>
           )}
 

@@ -284,13 +284,14 @@ export default function HomeScreen() {
     setSearchLoading(true);
     setSearchError(null);
     try {
-      // Simple prefix search using Firestore range query on name
+      // Case-insensitive prefix search using lowercase field
+      const lower = q.toLowerCase();
       const snap = await getDocs(
         query(
           collection(db, "products"),
-          orderBy("name"),
-          where("name", ">=", q),
-          where("name", "<=", q + "\uf8ff"),
+          orderBy("nameLower"),
+          where("nameLower", ">=", lower),
+          where("nameLower", "<=", lower + "\uf8ff"),
           limit(8)
         )
       );
