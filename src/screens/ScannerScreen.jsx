@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { collection, query, where, getDocs } from "firebase/firestore";
+import { Html5Qrcode } from "html5-qrcode";
 import { db } from "../firebase";
 
 /* ─── Audio beep via Web Audio API ─────────────────────────────────────────── */
@@ -34,19 +35,9 @@ export default function ScannerScreen() {
   const [torchSupported, setTorchSupported] = useState(false);
   const torchTrackRef = useRef(null);
 
-  /* ── Load html5-qrcode from CDN ─────────────────────────────────────────── */
+  /* ── Start scanner on mount ───────────────────────────────────────────── */
   useEffect(() => {
-    if (window.Html5Qrcode) {
-      startScanner();
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://unpkg.com/html5-qrcode";
-    script.async = true;
-    script.onload = () => startScanner();
-    script.onerror = () => setStatus("error");
-    document.head.appendChild(script);
+    startScanner();
 
     return () => {
       stopScanner();
@@ -55,12 +46,7 @@ export default function ScannerScreen() {
   }, []);
 
   function startScanner() {
-    if (!window.Html5Qrcode) {
-      setStatus("error");
-      return;
-    }
-
-    const scanner = new window.Html5Qrcode("scanner-viewport");
+    const scanner = new Html5Qrcode("scanner-viewport");
     html5QrcodeRef.current = scanner;
 
     scanner
