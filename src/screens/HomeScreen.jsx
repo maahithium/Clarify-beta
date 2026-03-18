@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-const heroImg = "https://github.com/user-attachments/assets/52d8c394-aa09-445a-819c-9e4c543226b8";
+import heroImg from "../assets/hero.png";
 import {
   collection,
   query,
