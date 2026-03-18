@@ -339,7 +339,7 @@ export default function HomeScreen() {
         flexDirection: "column",
       }}
     >
-      <Header />
+      <Header showDonate />
 
       <main style={{ flex: 1, maxWidth: 720, width: "100%", margin: "0 auto", padding: "32px 16px 48px" }}>
         {/* Hero image */}

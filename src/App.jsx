@@ -7,6 +7,7 @@ import HomeScreen from "./screens/HomeScreen";
 import ScannerScreen from "./screens/ScannerScreen";
 import ResultScreen from "./screens/ResultScreen";
 import AdminScreen from "./screens/AdminScreen";
+import DonateScreen from "./screens/DonateScreen";
 import NotFoundScreen from "./screens/NotFoundScreen";
 
 export default function App() {
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="/result/not-found" element={<ResultScreen />} />
           <Route path="/result/:productId" element={<ResultScreen />} />
           <Route path="/admin" element={<AdminScreen />} />
+          <Route path="/donate" element={<DonateScreen />} />
           <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </HashRouter>

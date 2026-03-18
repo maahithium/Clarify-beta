@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
 import { Html5Qrcode } from "html5-qrcode";
 import { db } from "../firebase";
 
@@ -111,14 +111,11 @@ export default function ScannerScreen() {
 
     await stopScanner();
 
-    // Firestore lookup
+    // Firestore lookup by barcode document ID (O(1) — no index needed)
     try {
-      const snap = await getDocs(
-        query(collection(db, "barcodes"), where("barcode", "==", barcode))
-      );
-      if (!snap.empty) {
-        const productId = snap.docs[0].data().productId;
-        navigate("/result/" + productId);
+      const barcodeSnap = await getDoc(doc(db, "barcodes", barcode));
+      if (barcodeSnap.exists()) {
+        navigate("/result/" + barcodeSnap.data().productId);
       } else {
         navigate("/result/not-found?barcode=" + encodeURIComponent(barcode));
       }
