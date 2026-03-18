@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import { db } from "./firebase";
 import { seedDatabase } from "./seedDatabase";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -63,6 +64,7 @@ export default function App() {
           <Route path="*" element={<NotFoundScreen />} />
         </Routes>
       </HashRouter>
+      <SpeedInsights />
     </ErrorBoundary>
   );
 }
