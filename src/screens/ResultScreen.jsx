@@ -21,6 +21,10 @@ function safeLS(fn, fallback = null) {
   try { return fn(); } catch { return fallback; }
 }
 
+const SUBMISSION_COOLDOWN_MS = 60_000; // 1 minute between community submissions
+// "clarify_last_submit" is intentionally shared with HomeScreen so the
+// cooldown applies across both product submission entry points.
+
 function saveRecent(item) {
   const list = safeLS(() => JSON.parse(localStorage.getItem("clarify_recent") || "[]"), []);
   const filtered = list.filter((x) => x.productId !== item.productId);
@@ -99,19 +103,29 @@ function FlagModal({ productId, onClose }) {
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    const lastSubmit = safeLS(() => parseInt(localStorage.getItem("clarify_last_flag") || "0", 10), 0);
+    if (Date.now() - lastSubmit < SUBMISSION_COOLDOWN_MS) {
+      setError("Please wait a minute before reporting again.");
+      return;
+    }
+
     setSubmitting(true);
+    setError(null);
     try {
       await addDoc(collection(db, "flags"), {
         productId,
         reason,
         submittedAt: new Date(),
       });
+      safeLS(() => localStorage.setItem("clarify_last_flag", String(Date.now())));
       setDone(true);
     } catch {
-      // silent
+      setError("Could not send report. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -126,13 +140,23 @@ function FlagModal({ productId, onClose }) {
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div style={{ background: "white", borderRadius: 16, padding: 24, width: "100%", maxWidth: 420 }}>
-        <h2 style={{ margin: "0 0 8px", fontSize: 18, fontWeight: 700, color: "#111827" }}>
-          Report an issue
-        </h2>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#111827" }}>
+            Report an issue
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#6B7280", lineHeight: 1, padding: 4 }}
+          >
+            ×
+          </button>
+        </div>
         {done ? (
           <div style={{ textAlign: "center", padding: "16px 0" }}>
             <p style={{ color: "#2D7A3A", fontWeight: 600 }}>Thanks for the feedback!</p>
-            <button className="btn-primary" onClick={onClose} style={{ marginTop: 12 }}>Close</button>
+            <button type="button" className="btn-primary" onClick={onClose} style={{ marginTop: 12 }}>Close</button>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
@@ -143,8 +167,11 @@ function FlagModal({ productId, onClose }) {
               placeholder="Describe what's wrong…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              style={{ marginBottom: 12, resize: "vertical" }}
+              style={{ marginBottom: error ? 4 : 12, resize: "vertical" }}
             />
+            {error && (
+              <p style={{ color: "#B91C1C", fontSize: 12, margin: "0 0 8px" }}>{error}</p>
+            )}
             <button
               type="submit"
               className="btn-primary"
@@ -169,18 +196,30 @@ function SubmissionModal({ barcode, onClose }) {
   });
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
 
   const CATS = ["Food & Drink","Household Cleaning","Personal Care","Health & Beauty","Pet Food","DIY & Garden","Other"];
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    const lastSubmit = safeLS(() => parseInt(localStorage.getItem("clarify_last_submit") || "0", 10), 0);
+    if (Date.now() - lastSubmit < SUBMISSION_COOLDOWN_MS) {
+      setError("Please wait a minute before submitting again.");
+      return;
+    }
+
     setSubmitting(true);
+    setError(null);
     try {
       await addDoc(collection(db, "product_submissions"), {
         ...form, status: "pending", submittedAt: new Date(),
       });
+      safeLS(() => localStorage.setItem("clarify_last_submit", String(Date.now())));
       setDone(true);
-    } catch {/* silent */} finally {
+    } catch {
+      setError("Could not submit. Please try again.");
+    } finally {
       setSubmitting(false);
     }
   }
@@ -196,12 +235,17 @@ function SubmissionModal({ barcode, onClose }) {
       <div style={{ background: "white", borderRadius: 16, padding: 24, width: "100%", maxWidth: 480 }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#111827" }}>Submit a product</h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#6B7280" }}>×</button>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close dialog"
+            style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#6B7280", lineHeight: 1, padding: 4 }}
+          >×</button>
         </div>
         {done ? (
           <div style={{ textAlign: "center", padding: "16px 0" }}>
             <p style={{ color: "#2D7A3A", fontWeight: 600, marginBottom: 12 }}>Thanks! We'll review it soon.</p>
-            <button className="btn-primary" onClick={onClose}>Close</button>
+            <button type="button" className="btn-primary" onClick={onClose}>Close</button>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
@@ -225,6 +269,9 @@ function SubmissionModal({ barcode, onClose }) {
                   {CATS.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
+              {error && (
+                <p style={{ color: "#B91C1C", fontSize: 13, margin: 0 }}>{error}</p>
+              )}
               <button type="submit" className="btn-primary" style={{ width: "100%" }} disabled={submitting}>
                 {submitting ? "Submitting…" : "Submit"}
               </button>
@@ -265,7 +312,7 @@ export default function ResultScreen() {
   const [showPostcodeModal, setShowPostcodeModal] = useState(false);
   const [showFlagModal, setShowFlagModal] = useState(false);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(null); // { message: string, type?: "success"|"error" }
   const [geminiHint, setGeminiHint] = useState(null);
   const [geminiLoading, setGeminiLoading] = useState(false);
   const [aiSuggestion, setAiSuggestion] = useState(null);
@@ -442,12 +489,12 @@ export default function ResultScreen() {
     const url = window.location.href;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(() => {
-        setToast("Link copied!");
+        setToast({ message: "Link copied!" });
       }).catch(() => {
-        setToast("Could not copy link.");
+        setToast({ message: "Could not copy link.", type: "error" });
       });
     } else {
-      setToast("Could not copy link.");
+      setToast({ message: "Could not copy link.", type: "error" });
     }
   }
 
@@ -832,7 +879,7 @@ export default function ResultScreen() {
       )}
 
       {/* Toast */}
-      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>
   );
 }

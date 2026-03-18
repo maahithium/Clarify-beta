@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 /**
  * Toast notification that auto-dismisses.
- * @param {{ message: string, onClose: () => void }} props
+ * @param {{ message: string, onClose: () => void, type?: "success"|"error" }} props
  */
-export default function Toast({ message, onClose }) {
+export default function Toast({ message, onClose, type = "success" }) {
   const [phase, setPhase] = useState("in"); // "in" | "visible" | "out"
 
   useEffect(() => {
@@ -23,6 +23,8 @@ export default function Toast({ message, onClose }) {
   const opacity = phase === "out" ? 0 : 1;
   const translateY = phase === "out" ? "8px" : "0";
 
+  const isError = type === "error";
+
   return (
     <div
       role="status"
@@ -40,7 +42,7 @@ export default function Toast({ message, onClose }) {
     >
       <div
         style={{
-          background: "#2D7A3A",
+          background: isError ? "#B91C1C" : "#2D7A3A",
           color: "white",
           padding: "10px 20px",
           borderRadius: 100,
@@ -53,15 +55,24 @@ export default function Toast({ message, onClose }) {
           gap: 8,
         }}
       >
-        {/* Checkmark icon */}
+        {/* Icon: checkmark for success, × for error */}
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <path
-            d="M3 8L6.5 11.5L13 5"
-            stroke="white"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          {isError ? (
+            <path
+              d="M4 4L12 12M12 4L4 12"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          ) : (
+            <path
+              d="M3 8L6.5 11.5L13 5"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
         </svg>
         {message}
       </div>

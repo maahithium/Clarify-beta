@@ -51,6 +51,10 @@ function statusSummary(statuses) {
 }
 
 /* ─── Submission modal ─────────────────────────────────────────────────────── */
+// "clarify_last_submit" is intentionally shared with ResultScreen's
+// SubmissionModal so the cooldown spans both product submission entry points.
+const SUBMISSION_COOLDOWN_MS = 60_000; // 1 minute between community submissions
+
 function SubmissionModal({ initialName = "", onClose }) {
   const [form, setForm] = useState({
     name: initialName,
@@ -64,6 +68,14 @@ function SubmissionModal({ initialName = "", onClose }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    // Client-side rate limiting
+    const lastSubmit = safeLocalStorage(() => parseInt(localStorage.getItem("clarify_last_submit") || "0", 10)) || 0;
+    if (Date.now() - lastSubmit < SUBMISSION_COOLDOWN_MS) {
+      setError("Please wait a minute before submitting again.");
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
@@ -72,6 +84,7 @@ function SubmissionModal({ initialName = "", onClose }) {
         status: "pending",
         submittedAt: new Date(),
       });
+      safeLocalStorage(() => localStorage.setItem("clarify_last_submit", String(Date.now())));
       setDone(true);
     } catch {
       setError("Failed to submit. Please try again.");
@@ -124,7 +137,9 @@ function SubmissionModal({ initialName = "", onClose }) {
             Submit a product
           </h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Close dialog"
             style={{
               background: "none",
               border: "none",
@@ -176,7 +191,7 @@ function SubmissionModal({ initialName = "", onClose }) {
             <p style={{ color: "#6B7280", fontSize: 14, marginBottom: 20 }}>
               We'll review your submission and add it to the database soon.
             </p>
-            <button className="btn-primary" onClick={onClose}>
+            <button type="button" className="btn-primary" onClick={onClose}>
               Close
             </button>
           </div>
