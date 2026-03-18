@@ -29,6 +29,11 @@ export default function ScannerScreen() {
   const html5QrcodeRef = useRef(null);
   const scannedRef = useRef(false);
 
+  // Clamp the scan box so it fits comfortably on narrow phones (≥ 280 px wide).
+  // We compute this once on mount; the scanner can't be resized live without
+  // a restart, so we don't add a resize listener here.
+  const scanBoxSize = Math.min(280, window.innerWidth - 48);
+
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "denied" | "error"
   const [flash, setFlash] = useState(false);
   const [torchOn, setTorchOn] = useState(false);
@@ -54,7 +59,7 @@ export default function ScannerScreen() {
         { facingMode: "environment" },
         {
           fps: 10,
-          qrbox: { width: 280, height: 280 },
+          qrbox: { width: scanBoxSize, height: scanBoxSize },
           aspectRatio: 1.333,
         },
         onScanSuccess,
@@ -269,17 +274,17 @@ export default function ScannerScreen() {
       {status === "ready" && (
         <>
           {/* Dark overlay using 4 panels */}
-          <ViewfinderOverlay />
+          <ViewfinderOverlay size={scanBoxSize} />
 
           {/* L-shaped corner brackets */}
-          <CornerBrackets />
+          <CornerBrackets size={scanBoxSize} />
 
           {/* Scanning line */}
           <div
             style={{
               position: "absolute",
-              width: 280,
-              height: 280,
+              width: scanBoxSize,
+              height: scanBoxSize,
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
@@ -434,9 +439,9 @@ export default function ScannerScreen() {
 
 /* ─── Helpers ───────────────────────────────────────────────────────────────── */
 
-function ViewfinderOverlay() {
-  const vw = 280;
-  const vh = 280;
+function ViewfinderOverlay({ size }) {
+  const vw = size;
+  const vh = size;
 
   const overlayStyle = {
     position: "absolute",
@@ -491,11 +496,12 @@ function ViewfinderOverlay() {
   );
 }
 
-function CornerBrackets() {
+function CornerBrackets({ size }) {
   const arm = 24;
   const stroke = 3;
   const color = "#1A7A6E";
   const offset = -2;
+  const half = size / 2;
 
   const baseStyle = {
     position: "absolute",
@@ -508,29 +514,29 @@ function CornerBrackets() {
   const corners = [
     // top-left
     {
-      top: `calc(50% - 140px + ${offset}px)`,
-      left: `calc(50% - 140px + ${offset}px)`,
+      top: `calc(50% - ${half}px + ${offset}px)`,
+      left: `calc(50% - ${half}px + ${offset}px)`,
       borderTop: `${stroke}px solid ${color}`,
       borderLeft: `${stroke}px solid ${color}`,
     },
     // top-right
     {
-      top: `calc(50% - 140px + ${offset}px)`,
-      right: `calc(50% - 140px + ${offset}px)`,
+      top: `calc(50% - ${half}px + ${offset}px)`,
+      right: `calc(50% - ${half}px + ${offset}px)`,
       borderTop: `${stroke}px solid ${color}`,
       borderRight: `${stroke}px solid ${color}`,
     },
     // bottom-left
     {
-      bottom: `calc(50% - 140px + ${offset}px)`,
-      left: `calc(50% - 140px + ${offset}px)`,
+      bottom: `calc(50% - ${half}px + ${offset}px)`,
+      left: `calc(50% - ${half}px + ${offset}px)`,
       borderBottom: `${stroke}px solid ${color}`,
       borderLeft: `${stroke}px solid ${color}`,
     },
     // bottom-right
     {
-      bottom: `calc(50% - 140px + ${offset}px)`,
-      right: `calc(50% - 140px + ${offset}px)`,
+      bottom: `calc(50% - ${half}px + ${offset}px)`,
+      right: `calc(50% - ${half}px + ${offset}px)`,
       borderBottom: `${stroke}px solid ${color}`,
       borderRight: `${stroke}px solid ${color}`,
     },

@@ -6,7 +6,7 @@ export default function DonateScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "100svh",
         background: "#F8FAFB",
         display: "flex",
         flexDirection: "column",
@@ -163,8 +163,8 @@ export default function DonateScreen() {
 
         <p
           style={{
-            fontSize: 12,
-            color: "#9CA3AF",
+            fontSize: 13,
+            color: "#6B7280",
             textAlign: "center",
             margin: "16px 0 0",
             lineHeight: 1.5,

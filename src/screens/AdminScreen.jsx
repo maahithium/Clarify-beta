@@ -50,8 +50,15 @@ const MATERIALS = [
 
 const STATUSES = ["RECYCLABLE", "CHECK_LOCALLY", "GENERAL_WASTE"];
 
-function isMobile() {
-  return window.innerWidth < 768;
+/* ─── Reactive mobile detection ───────────────────────────────────────────── */
+function useIsMobile() {
+  const [mobile, setMobile] = useState(() => window.innerWidth < 768);
+  useEffect(() => {
+    function handleResize() { setMobile(window.innerWidth < 768); }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+  return mobile;
 }
 
 /* ─── Google sign-in ──────────────────────────────────────────────────────── */
@@ -190,7 +197,7 @@ function AddProductForm({ submission, onDone, onCancel }) {
     <div style={{ background: "#F8FAFB", border: "1px solid #E5E7EB", borderRadius: 12, padding: 20, marginTop: 12 }}>
       <h3 style={{ fontSize: 15, fontWeight: 700, color: "#111827", margin: "0 0 14px" }}>Add to database</h3>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, marginBottom: 14 }}>
         {[["name","Product name"],["brand","Brand"],["barcode","Barcode"]].map(([k,label]) => (
           <label key={k} style={{ display: "flex", flexDirection: "column", gap: 3, gridColumn: k === "name" ? "1 / -1" : undefined }}>
             <span style={{ fontSize: 12, fontWeight: 500, color: "#374151" }}>{label}</span>
@@ -223,18 +230,18 @@ function AddProductForm({ submission, onDone, onCancel }) {
 
         {components.map((comp, i) => (
           <div key={i} style={{ background: "white", border: "1px solid #E5E7EB", borderRadius: 8, padding: 12, marginBottom: 8 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: 8, alignItems: "end" }}>
-              <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "flex-end" }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 3, flex: "1 1 140px" }}>
                 <span style={{ fontSize: 11, color: "#6B7280" }}>Name</span>
                 <input style={inputStyle} value={comp.name} onChange={(e) => updateComp(i, "name", e.target.value)} />
               </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 3, flex: "1 1 140px" }}>
                 <span style={{ fontSize: 11, color: "#6B7280" }}>Material</span>
                 <select style={inputStyle} value={comp.materialSlug} onChange={(e) => updateComp(i, "materialSlug", e.target.value)}>
                   {MATERIALS.map((m) => <option key={m.slug} value={m.slug}>{m.name}</option>)}
                 </select>
               </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 3, flex: "1 1 140px" }}>
                 <span style={{ fontSize: 11, color: "#6B7280" }}>Status</span>
                 <select style={inputStyle} value={comp.status} onChange={(e) => updateComp(i, "status", e.target.value)}>
                   {STATUSES.map((s) => <option key={s}>{s}</option>)}
@@ -242,7 +249,7 @@ function AddProductForm({ submission, onDone, onCancel }) {
               </label>
               <button
                 onClick={() => removeComp(i)}
-                style={{ background: "none", border: "none", color: "#B91C1C", cursor: "pointer", fontSize: 18, paddingBottom: 2 }}
+                style={{ background: "none", border: "none", color: "#B91C1C", cursor: "pointer", fontSize: 18, paddingBottom: 2, flexShrink: 0 }}
               >
                 ×
               </button>
@@ -552,6 +559,7 @@ export default function AdminScreen() {
   const [user, setUser] = useState(undefined); // undefined = loading
   const [isAdmin, setIsAdmin] = useState(null); // null = checking
   const [tab, setTab] = useState("submissions");
+  const mobile = useIsMobile();
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, setUser);
@@ -577,10 +585,10 @@ export default function AdminScreen() {
     return () => { cancelled = true; };
   }, [user]);
 
-  // Detect mobile
-  if (typeof window !== "undefined" && isMobile()) {
+  // Redirect narrow screens (reactive — re-evaluates on resize)
+  if (mobile) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header showBack />
         <main style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 32, textAlign: "center" }}>
           <p style={{ color: "#6B7280", fontSize: 15 }}>Admin panel is best used on a desktop browser.</p>
@@ -591,7 +599,7 @@ export default function AdminScreen() {
 
   if (user === undefined || isAdmin === null) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header />
         <main style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <p style={{ color: "#6B7280" }}>Loading…</p>
@@ -602,7 +610,7 @@ export default function AdminScreen() {
 
   if (!user) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header />
         <main style={{ flex: 1 }}>
           <SignInPrompt />
@@ -613,7 +621,7 @@ export default function AdminScreen() {
 
   if (!isAdmin) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header />
         <main style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 16, padding: 32 }}>
           <p style={{ color: "#B91C1C", fontSize: 16, fontWeight: 600 }}>Access denied</p>
@@ -627,7 +635,7 @@ export default function AdminScreen() {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
       <Header />
       <main style={{ flex: 1, maxWidth: 1100, width: "100%", margin: "0 auto", padding: "28px 24px 48px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>

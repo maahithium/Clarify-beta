@@ -56,12 +56,17 @@ export default function Header({ showBack = false, title, showDonate = false }) 
 
       <span
         style={{
+          flex: 1,
+          minWidth: 0,
           fontSize: 22,
           fontWeight: 700,
           color: "#1A7A6E",
           letterSpacing: "-0.3px",
           lineHeight: 1,
           fontFamily: "'Inter', sans-serif",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
         }}
       >
         {title || "Clarify"}

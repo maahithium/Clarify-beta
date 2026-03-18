@@ -8,6 +8,8 @@
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* Prevent horizontal scrollbars from any accidental overflow */
+    overflow-x: hidden;
   }
 
   body {
@@ -16,10 +18,17 @@
     color: #111827;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
   }
 
   * {
     box-sizing: border-box;
+  }
+
+  /* Images never bust out of their container */
+  img {
+    max-width: 100%;
+    height: auto;
   }
 
   #root {
@@ -49,6 +58,8 @@
     transition: background-color 0.15s ease-out, transform 0.1s ease-out;
     font-size: 14px;
     text-decoration: none;
+    /* Prevent double-tap zoom on mobile while keeping tap responsive */
+    touch-action: manipulation;
   }
   .btn-primary:hover {
     background-color: #155F57;
@@ -140,4 +151,33 @@
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
   border-radius: 6px;
+}
+
+/* ─── Responsive helpers ────────────────────────────────────────────────────── */
+
+/**
+ * .page-main — a responsive <main> wrapper.
+ * Keeps side-padding snug on mobile and wider on larger screens.
+ */
+.page-main {
+  flex: 1;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+@media (min-width: 480px) {
+  .page-main {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (min-width: 768px) {
+  .page-main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
 }
