@@ -11,6 +11,7 @@
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.0.0",
     "firebase": "^11.2.0",
     "html5-qrcode": "^2.3.8",
     "react": "^18.3.1",
