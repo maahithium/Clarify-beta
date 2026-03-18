@@ -13,7 +13,11 @@ export default function App() {
   const [seeding, setSeeding] = useState(true);
 
   useEffect(() => {
-    seedDatabase(db).finally(() => setSeeding(false));
+    const timeout = setTimeout(() => setSeeding(false), 5000);
+    seedDatabase(db).finally(() => {
+      clearTimeout(timeout);
+      setSeeding(false);
+    });
   }, []);
 
   if (seeding) {
