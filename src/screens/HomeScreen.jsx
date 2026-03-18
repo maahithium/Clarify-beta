@@ -68,7 +68,10 @@ function SubmissionModal({ initialName = "", onClose }) {
     setError(null);
     try {
       await addDoc(collection(db, "product_submissions"), {
-        ...form,
+        name: form.name.trim(),
+        brand: form.brand.trim(),
+        category: form.category,
+        barcode: form.barcode.trim(),
         status: "pending",
         submittedAt: new Date(),
       });
@@ -82,6 +85,8 @@ function SubmissionModal({ initialName = "", onClose }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       style={{
         position: "fixed",
         inset: 0,
@@ -125,6 +130,7 @@ function SubmissionModal({ initialName = "", onClose }) {
           </h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             style={{
               background: "none",
               border: "none",

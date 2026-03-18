@@ -151,9 +151,13 @@ function AddProductForm({ submission, onDone, onCancel }) {
     setSaving(true);
     setError(null);
     try {
+      const trimmedName = form.name.trim();
       const productRef = await addDoc(collection(db, "products"), {
-        ...form,
-        nameLower: form.name.toLowerCase(),
+        name: trimmedName,
+        brand: form.brand.trim(),
+        category: form.category,
+        barcode: form.barcode.trim(),
+        nameLower: trimmedName.toLowerCase(),
         createdAt: new Date(),
       });
 
@@ -167,7 +171,10 @@ function AddProductForm({ submission, onDone, onCancel }) {
       for (let i = 0; i < components.length; i++) {
         await addDoc(collection(db, "packaging_components"), {
           productId: productRef.id,
-          ...components[i],
+          name: (components[i].name || "").trim(),
+          materialSlug: components[i].materialSlug,
+          status: components[i].status,
+          prepNote: (components[i].prepNote || "").trim(),
           sortOrder: i + 1,
         });
       }
@@ -249,6 +256,7 @@ function AddProductForm({ submission, onDone, onCancel }) {
               </label>
               <button
                 onClick={() => removeComp(i)}
+                aria-label="Remove component"
                 style={{ background: "none", border: "none", color: "#B91C1C", cursor: "pointer", fontSize: 18, paddingBottom: 2, flexShrink: 0 }}
               >
                 ×

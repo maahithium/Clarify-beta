@@ -47,6 +47,8 @@ function PostcodeModal({ current, onSave, onClose }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       style={{
         position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)",
         zIndex: 500, display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
@@ -99,19 +101,21 @@ function FlagModal({ productId, onClose }) {
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     try {
       await addDoc(collection(db, "flags"), {
         productId,
-        reason,
+        reason: reason.trim(),
         submittedAt: new Date(),
       });
       setDone(true);
     } catch {
-      // silent
+      setError("Failed to send report. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -119,6 +123,8 @@ function FlagModal({ productId, onClose }) {
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       style={{
         position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)",
         zIndex: 500, display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
@@ -143,8 +149,11 @@ function FlagModal({ productId, onClose }) {
               placeholder="Describe what's wrong…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              style={{ marginBottom: 12, resize: "vertical" }}
+              style={{ marginBottom: error ? 4 : 12, resize: "vertical" }}
             />
+            {error && (
+              <p style={{ color: "#B91C1C", fontSize: 13, margin: "0 0 8px" }}>{error}</p>
+            )}
             <button
               type="submit"
               className="btn-primary"
@@ -169,24 +178,35 @@ function SubmissionModal({ barcode, onClose }) {
   });
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
 
   const CATS = ["Food & Drink","Household Cleaning","Personal Care","Health & Beauty","Pet Food","DIY & Garden","Other"];
 
   async function handleSubmit(e) {
     e.preventDefault();
     setSubmitting(true);
+    setError(null);
     try {
       await addDoc(collection(db, "product_submissions"), {
-        ...form, status: "pending", submittedAt: new Date(),
+        name: form.name.trim(),
+        brand: form.brand.trim(),
+        category: form.category,
+        barcode: form.barcode.trim(),
+        status: "pending",
+        submittedAt: new Date(),
       });
       setDone(true);
-    } catch {/* silent */} finally {
+    } catch {
+      setError("Failed to submit. Please try again.");
+    } finally {
       setSubmitting(false);
     }
   }
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
       style={{
         position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)",
         zIndex: 500, display: "flex", alignItems: "center", justifyContent: "center", padding: 16,
@@ -196,7 +216,7 @@ function SubmissionModal({ barcode, onClose }) {
       <div style={{ background: "white", borderRadius: 16, padding: 24, width: "100%", maxWidth: 480 }}>
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 20 }}>
           <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#111827" }}>Submit a product</h2>
-          <button onClick={onClose} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#6B7280" }}>×</button>
+          <button onClick={onClose} aria-label="Close" style={{ background: "none", border: "none", cursor: "pointer", fontSize: 20, color: "#6B7280" }}>×</button>
         </div>
         {done ? (
           <div style={{ textAlign: "center", padding: "16px 0" }}>
@@ -225,6 +245,9 @@ function SubmissionModal({ barcode, onClose }) {
                   {CATS.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
+              {error && (
+                <p style={{ color: "#B91C1C", fontSize: 13, margin: 0 }}>{error}</p>
+              )}
               <button type="submit" className="btn-primary" style={{ width: "100%" }} disabled={submitting}>
                 {submitting ? "Submitting…" : "Submit"}
               </button>
@@ -826,9 +849,6 @@ export default function ResultScreen() {
       )}
       {showFlagModal && (
         <FlagModal productId={productId} onClose={() => setShowFlagModal(false)} />
-      )}
-      {showSubmitModal && (
-        <SubmissionModal onClose={() => setShowSubmitModal(false)} />
       )}
 
       {/* Toast */}
