@@ -473,7 +473,7 @@ export default function ResultScreen() {
   ═══════════════════════════════════════════════════════════════════════════ */
   if (isNotFound) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header showBack />
         <main
           style={{
@@ -575,7 +575,7 @@ export default function ResultScreen() {
   ═══════════════════════════════════════════════════════════════════════════ */
   if (loading) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header showBack />
         <main style={{ flex: 1, maxWidth: 680, width: "100%", margin: "0 auto", padding: "24px 16px" }}>
           <div style={{ display: "flex", gap: 16, marginBottom: 24, alignItems: "flex-start" }}>
@@ -598,7 +598,7 @@ export default function ResultScreen() {
   ═══════════════════════════════════════════════════════════════════════════ */
   if (error) {
     return (
-      <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+      <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
         <Header showBack />
         <main style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 32 }}>
           <p style={{ color: "#B91C1C", marginBottom: 16 }}>{error}</p>
@@ -614,7 +614,7 @@ export default function ResultScreen() {
   const imgColour = categoryColour(product?.category);
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100svh", background: "#F8FAFB", display: "flex", flexDirection: "column" }}>
       <Header showBack />
 
       {/* AI suggestion banner */}

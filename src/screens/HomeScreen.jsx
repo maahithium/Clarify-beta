@@ -333,13 +333,13 @@ export default function HomeScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "100svh",
         background: "#F8FAFB",
         display: "flex",
         flexDirection: "column",
       }}
     >
-      <Header />
+      <Header showDonate />
 
       <main style={{ flex: 1, maxWidth: 720, width: "100%", margin: "0 auto", padding: "32px 16px 48px" }}>
         {/* Hero image */}

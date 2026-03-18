@@ -202,6 +202,118 @@ const PRODUCTS = [
       { name: "Cap",    materialSlug: "pp-plastic", prepNote: null,                sortOrder: 2 },
     ],
   },
+  {
+    name: "Walkers Ready Salted Crisps 32.5g",
+    brand: "Walkers",
+    category: "Food & Drink",
+    barcode: "5000168002048",
+    components: [
+      { name: "Crisp bag", materialSlug: "mixed-plastic", prepNote: "Supermarket soft-plastic recycling drop-off", sortOrder: 1 },
+    ],
+  },
+  {
+    name: "Cadbury Dairy Milk 95g",
+    brand: "Cadbury",
+    category: "Food & Drink",
+    barcode: "7622210113344",
+    components: [
+      { name: "Outer wrapper",  materialSlug: "mixed-plastic", prepNote: "Soft-plastic drop-off at supermarket",       sortOrder: 1 },
+      { name: "Inner foil wrap", materialSlug: "aluminium",    prepNote: "Rinse and scrunch into a ball before recycling", sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Cravendale Whole Milk 2L",
+    brand: "Cravendale",
+    category: "Food & Drink",
+    barcode: "5000152990047",
+    components: [
+      { name: "Bottle",  materialSlug: "hdpe-plastic", prepNote: "Rinse bottle", sortOrder: 1 },
+      { name: "Cap",     materialSlug: "hdpe-plastic", prepNote: "Leave cap on",  sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Persil Non-Bio Washing Powder 2.4kg",
+    brand: "Persil",
+    category: "Household Cleaning",
+    barcode: "8710537100005",
+    components: [
+      { name: "Box",   materialSlug: "cardboard",    prepNote: "Flatten box", sortOrder: 1 },
+      { name: "Liner", materialSlug: "ldpe-plastic", prepNote: "Soft-plastic drop-off", sortOrder: 2 },
+      { name: "Scoop", materialSlug: "pp-plastic",   prepNote: "Check locally for acceptance", sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Head & Shoulders Classic Clean Shampoo 400ml",
+    brand: "Head & Shoulders",
+    category: "Personal Care",
+    barcode: "4015600018740",
+    components: [
+      { name: "Bottle", materialSlug: "hdpe-plastic", prepNote: "Rinse bottle before recycling", sortOrder: 1 },
+      { name: "Cap",    materialSlug: "pp-plastic",   prepNote: "Leave cap on if possible",       sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Pringles Original 165g",
+    brand: "Pringles",
+    category: "Food & Drink",
+    barcode: "5053990103812",
+    components: [
+      { name: "Composite tube body", materialSlug: "mixed-plastic", prepNote: "Tube is not recyclable — general waste", sortOrder: 1 },
+      { name: "Plastic lid",         materialSlug: "ldpe-plastic",  prepNote: "Soft-plastic drop-off",                 sortOrder: 2 },
+      { name: "Foil base",           materialSlug: "aluminium",     prepNote: "Not recyclable — general waste",        sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Müller Corner Strawberry Yoghurt 150g",
+    brand: "Müller",
+    category: "Food & Drink",
+    barcode: "5010228002025",
+    components: [
+      { name: "Pot",       materialSlug: "pp-plastic", prepNote: "Rinse pot before recycling", sortOrder: 1 },
+      { name: "Foil lid",  materialSlug: "aluminium",  prepNote: "Scrunch foil into a ball",   sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Andrex Classic Clean Toilet Rolls 9 Pack",
+    brand: "Andrex",
+    category: "Household Cleaning",
+    barcode: "5054200009405",
+    components: [
+      { name: "Plastic outer wrap", materialSlug: "ldpe-plastic", prepNote: "Soft-plastic drop-off at supermarket", sortOrder: 1 },
+      { name: "Cardboard tubes",    materialSlug: "cardboard",    prepNote: "Recycle in paper/card bin",            sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Innocent Smoothie Strawberry & Banana 750ml",
+    brand: "Innocent",
+    category: "Food & Drink",
+    barcode: "5038862102438",
+    components: [
+      { name: "Plastic bottle", materialSlug: "pet-plastic", prepNote: "Rinse and squash",            sortOrder: 1 },
+      { name: "Plastic cap",    materialSlug: "pp-plastic",  prepNote: "Leave cap on the bottle",     sortOrder: 2 },
+      { name: "Sleeve label",   materialSlug: "ldpe-plastic", prepNote: "Remove before recycling",   sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Heinz Cream of Tomato Soup 400g",
+    brand: "Heinz",
+    category: "Food & Drink",
+    barcode: "5000157012552",
+    components: [
+      { name: "Can",        materialSlug: "steel", prepNote: "Rinse can", sortOrder: 1 },
+      { name: "Paper label", materialSlug: "paper", prepNote: "Label detaches during recycling — no need to remove manually", sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Lurpak Slightly Salted Butter 250g",
+    brand: "Lurpak",
+    category: "Food & Drink",
+    barcode: "5740900210026",
+    components: [
+      { name: "Foil wrapper",  materialSlug: "aluminium",    prepNote: "Scrunch into a ball before recycling", sortOrder: 1 },
+      { name: "Cardboard box", materialSlug: "cardboard",    prepNote: "Flatten before recycling",             sortOrder: 2 },
+    ],
+  },
 ];
 
 /**

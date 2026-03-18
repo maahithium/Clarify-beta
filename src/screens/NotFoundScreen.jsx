@@ -10,7 +10,7 @@ export default function NotFoundScreen() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "100svh",
         background: "#F8FAFB",
         display: "flex",
         flexDirection: "column",
