@@ -314,6 +314,202 @@ const PRODUCTS = [
       { name: "Cardboard box", materialSlug: "cardboard",    prepNote: "Flatten before recycling",             sortOrder: 2 },
     ],
   },
+  {
+    name: "McVitie's Digestive Biscuits 400g",
+    brand: "McVitie's",
+    category: "Food & Drink",
+    barcode: "5010239024467",
+    components: [
+      { name: "Plastic tray",  materialSlug: "pp-plastic",   prepNote: "Check locally for acceptance",     sortOrder: 1 },
+      { name: "Outer sleeve",  materialSlug: "ldpe-plastic",  prepNote: "Soft-plastic drop-off at supermarket", sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Heinz Tomato Ketchup 342g",
+    brand: "Heinz",
+    category: "Food & Drink",
+    barcode: "8715700427128",
+    components: [
+      { name: "Glass bottle",  materialSlug: "glass",         prepNote: "Rinse before placing in glass recycling", sortOrder: 1 },
+      { name: "Metal cap",     materialSlug: "steel",         prepNote: "Leave cap off or recycle separately",     sortOrder: 2 },
+      { name: "Paper label",   materialSlug: "paper",         prepNote: "Label detaches during recycling — no need to remove", sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Weetabix Original 24",
+    brand: "Weetabix",
+    category: "Food & Drink",
+    barcode: "5000116029985",
+    components: [
+      { name: "Cardboard box",  materialSlug: "cardboard",    prepNote: "Flatten before recycling",              sortOrder: 1 },
+      { name: "PE inner wrap",  materialSlug: "ldpe-plastic", prepNote: "Soft-plastic drop-off at supermarket",  sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Marmite Yeast Extract 250g",
+    brand: "Marmite",
+    category: "Food & Drink",
+    barcode: "5000168003816",
+    components: [
+      { name: "Glass jar",     materialSlug: "glass",         prepNote: "Rinse before placing in glass recycling", sortOrder: 1 },
+      { name: "Plastic lid",   materialSlug: "pp-plastic",    prepNote: "Check locally — leave off jar",           sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Warburtons Toastie White Bread 800g",
+    brand: "Warburtons",
+    category: "Food & Drink",
+    barcode: "5000317000019",
+    components: [
+      { name: "Plastic bag",   materialSlug: "ldpe-plastic",  prepNote: "Soft-plastic drop-off at supermarket",  sortOrder: 1 },
+      { name: "Plastic clip",  materialSlug: "pp-plastic",    prepNote: "General waste if not separated",        sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Ribena Blackcurrant 500ml",
+    brand: "Ribena",
+    category: "Food & Drink",
+    barcode: "5000252024065",
+    components: [
+      { name: "PET bottle",    materialSlug: "pet-plastic",   prepNote: "Rinse and squash before recycling",     sortOrder: 1 },
+      { name: "Plastic cap",   materialSlug: "pp-plastic",    prepNote: "Leave cap on the bottle",               sortOrder: 2 },
+      { name: "Sleeve label",  materialSlug: "ldpe-plastic",  prepNote: "Remove before recycling",               sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Lucozade Energy Original 500ml",
+    brand: "Lucozade",
+    category: "Food & Drink",
+    barcode: "5000128015256",
+    components: [
+      { name: "PET bottle",    materialSlug: "pet-plastic",   prepNote: "Rinse and squash before recycling",     sortOrder: 1 },
+      { name: "Plastic cap",   materialSlug: "pp-plastic",    prepNote: "Leave cap on the bottle",               sortOrder: 2 },
+      { name: "Outer sleeve",  materialSlug: "ldpe-plastic",  prepNote: "Remove sleeve — soft-plastic drop-off", sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Nescafé Original Instant Coffee 100g",
+    brand: "Nescafé",
+    category: "Food & Drink",
+    barcode: "5045356843003",
+    components: [
+      { name: "Glass jar",     materialSlug: "glass",         prepNote: "Rinse before placing in glass recycling", sortOrder: 1 },
+      { name: "Plastic lid",   materialSlug: "pp-plastic",    prepNote: "Check locally — leave off jar",           sortOrder: 2 },
+      { name: "Foil seal",     materialSlug: "aluminium",     prepNote: "Scrunch into a ball before recycling",    sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Yorkshire Tea 80 Bags",
+    brand: "Yorkshire Tea",
+    category: "Food & Drink",
+    barcode: "5010157007305",
+    components: [
+      { name: "Cardboard box",   materialSlug: "cardboard",    prepNote: "Flatten before recycling",             sortOrder: 1 },
+      { name: "Plastic film",    materialSlug: "ldpe-plastic", prepNote: "Soft-plastic drop-off at supermarket", sortOrder: 2 },
+      { name: "Paper tea bags",  materialSlug: "compostable",  prepNote: "Home compost or general waste",        sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Bisto Gravy Granules 170g",
+    brand: "Bisto",
+    category: "Food & Drink",
+    barcode: "5000237087309",
+    components: [
+      { name: "Cardboard canister", materialSlug: "cardboard",    prepNote: "Remove lid and base before recycling",     sortOrder: 1 },
+      { name: "Plastic lid",        materialSlug: "pp-plastic",   prepNote: "Check locally for acceptance",              sortOrder: 2 },
+      { name: "Foil inner seal",    materialSlug: "aluminium",    prepNote: "Scrunch into a ball if clean",              sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Cathedral City Mature Cheddar 400g",
+    brand: "Cathedral City",
+    category: "Food & Drink",
+    barcode: "5015022116059",
+    components: [
+      { name: "Plastic wrapper", materialSlug: "mixed-plastic", prepNote: "Soft-plastic drop-off at supermarket", sortOrder: 1 },
+    ],
+  },
+  {
+    name: "Hobnobs Oaty Biscuits 300g",
+    brand: "McVitie's",
+    category: "Food & Drink",
+    barcode: "5010239001209",
+    components: [
+      { name: "Plastic tray",  materialSlug: "pp-plastic",    prepNote: "Check locally for acceptance",          sortOrder: 1 },
+      { name: "Outer wrapper", materialSlug: "ldpe-plastic",  prepNote: "Soft-plastic drop-off at supermarket",  sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Flora Original Spread 500g",
+    brand: "Flora",
+    category: "Food & Drink",
+    barcode: "5701725004022",
+    components: [
+      { name: "PP tub",       materialSlug: "pp-plastic",   prepNote: "Rinse and check locally for acceptance",  sortOrder: 1 },
+      { name: "Plastic lid",  materialSlug: "pp-plastic",   prepNote: "Check locally for acceptance",            sortOrder: 2 },
+      { name: "Foil seal",    materialSlug: "aluminium",    prepNote: "Scrunch into a ball before recycling",    sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Pringles Sour Cream & Onion 165g",
+    brand: "Pringles",
+    category: "Food & Drink",
+    barcode: "5053990146316",
+    components: [
+      { name: "Composite tube body", materialSlug: "mixed-plastic", prepNote: "Tube is not recyclable — general waste", sortOrder: 1 },
+      { name: "Plastic lid",         materialSlug: "ldpe-plastic",  prepNote: "Soft-plastic drop-off",                 sortOrder: 2 },
+      { name: "Foil base",           materialSlug: "aluminium",     prepNote: "Not recyclable — general waste",        sortOrder: 3 },
+    ],
+  },
+  {
+    name: "Colgate Total Whitening Toothpaste 75ml",
+    brand: "Colgate",
+    category: "Personal Care",
+    barcode: "8714789981215",
+    components: [
+      { name: "Plastic-aluminium tube", materialSlug: "mixed-plastic", prepNote: "General waste — laminate tube cannot be recycled kerbside", sortOrder: 1 },
+      { name: "Cardboard box",          materialSlug: "cardboard",     prepNote: "Flatten before recycling",                                   sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Dove Original Beauty Bar 100g",
+    brand: "Dove",
+    category: "Personal Care",
+    barcode: "8717644545300",
+    components: [
+      { name: "Cardboard wrapper", materialSlug: "cardboard",    prepNote: "Recycle in paper/card bin",    sortOrder: 1 },
+    ],
+  },
+  {
+    name: "Lynx Africa Bodyspray 150ml",
+    brand: "Lynx",
+    category: "Personal Care",
+    barcode: "8710447306963",
+    components: [
+      { name: "Aerosol can", materialSlug: "aluminium",    prepNote: "Empty completely before recycling — do not pierce", sortOrder: 1 },
+      { name: "Plastic cap", materialSlug: "pp-plastic",   prepNote: "Check locally for acceptance",                      sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Fairy Platinum Plus Dishwasher Tablets 30",
+    brand: "Fairy",
+    category: "Household Cleaning",
+    barcode: "8001090878878",
+    components: [
+      { name: "Cardboard box",     materialSlug: "cardboard",    prepNote: "Flatten before recycling",                     sortOrder: 1 },
+      { name: "Tablet film wrap",  materialSlug: "compostable",  prepNote: "PVA film dissolves in water — do not separate", sortOrder: 2 },
+    ],
+  },
+  {
+    name: "Flash All Purpose Spray 800ml",
+    brand: "Flash",
+    category: "Household Cleaning",
+    barcode: "8001841300405",
+    components: [
+      { name: "HDPE bottle",   materialSlug: "hdpe-plastic",  prepNote: "Rinse bottle before recycling",      sortOrder: 1 },
+      { name: "Trigger head",  materialSlug: "mixed-plastic", prepNote: "General waste — cannot be separated", sortOrder: 2 },
+    ],
+  },
 ];
 
 /**

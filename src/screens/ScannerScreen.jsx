@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { doc, getDoc } from "firebase/firestore";
-import { Html5Qrcode } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeSupportedFormats } from "html5-qrcode";
 import { db } from "../firebase";
+
+/* ─── Barcode formats to support (product barcodes used on UK packaging) ─────── */
+const FORMATS_TO_SUPPORT = [
+  Html5QrcodeSupportedFormats.EAN_13,
+  Html5QrcodeSupportedFormats.EAN_8,
+  Html5QrcodeSupportedFormats.UPC_A,
+  Html5QrcodeSupportedFormats.UPC_E,
+  Html5QrcodeSupportedFormats.CODE_128,
+  Html5QrcodeSupportedFormats.CODE_93,
+  Html5QrcodeSupportedFormats.CODE_39,
+  Html5QrcodeSupportedFormats.ITF,
+  Html5QrcodeSupportedFormats.QR_CODE,
+];
 
 /* ─── Audio beep via Web Audio API ─────────────────────────────────────────── */
 function playBeep() {
@@ -29,10 +42,11 @@ export default function ScannerScreen() {
   const html5QrcodeRef = useRef(null);
   const scannedRef = useRef(false);
 
-  // Clamp the scan box so it fits comfortably on narrow phones (≥ 280 px wide).
-  // We compute this once on mount; the scanner can't be resized live without
-  // a restart, so we don't add a resize listener here.
-  const scanBoxSize = Math.min(280, window.innerWidth - 48);
+  // Rectangular scan box: wider than tall, which works better for 1D barcodes
+  // (EAN-13, UPC-A, etc.). Clamped so it fits comfortably on narrow phones.
+  // We compute this once on mount; the scanner can't be resized live without a restart.
+  const scanBoxWidth = Math.min(300, window.innerWidth - 48);
+  const scanBoxHeight = Math.round(scanBoxWidth * 0.55);
 
   const [status, setStatus] = useState("loading"); // "loading" | "ready" | "denied" | "error"
   const [flash, setFlash] = useState(false);
@@ -59,8 +73,9 @@ export default function ScannerScreen() {
         { facingMode: "environment" },
         {
           fps: 10,
-          qrbox: { width: scanBoxSize, height: scanBoxSize },
+          qrbox: { width: scanBoxWidth, height: scanBoxHeight },
           aspectRatio: 1.333,
+          formatsToSupport: FORMATS_TO_SUPPORT,
         },
         onScanSuccess,
         () => {} // ignore scan errors (partial reads etc.)
@@ -274,17 +289,17 @@ export default function ScannerScreen() {
       {status === "ready" && (
         <>
           {/* Dark overlay using 4 panels */}
-          <ViewfinderOverlay size={scanBoxSize} />
+          <ViewfinderOverlay width={scanBoxWidth} height={scanBoxHeight} />
 
           {/* L-shaped corner brackets */}
-          <CornerBrackets size={scanBoxSize} />
+          <CornerBrackets width={scanBoxWidth} height={scanBoxHeight} />
 
           {/* Scanning line */}
           <div
             style={{
               position: "absolute",
-              width: scanBoxSize,
-              height: scanBoxSize,
+              width: scanBoxWidth,
+              height: scanBoxHeight,
               top: "50%",
               left: "50%",
               transform: "translate(-50%, -50%)",
@@ -439,9 +454,9 @@ export default function ScannerScreen() {
 
 /* ─── Helpers ───────────────────────────────────────────────────────────────── */
 
-function ViewfinderOverlay({ size }) {
-  const vw = size;
-  const vh = size;
+function ViewfinderOverlay({ width, height }) {
+  const vw = width;
+  const vh = height;
 
   const overlayStyle = {
     position: "absolute",
@@ -496,12 +511,13 @@ function ViewfinderOverlay({ size }) {
   );
 }
 
-function CornerBrackets({ size }) {
+function CornerBrackets({ width, height }) {
   const arm = 24;
   const stroke = 3;
   const color = "#1A7A6E";
   const offset = -2;
-  const half = size / 2;
+  const halfW = width / 2;
+  const halfH = height / 2;
 
   const baseStyle = {
     position: "absolute",
@@ -514,29 +530,29 @@ function CornerBrackets({ size }) {
   const corners = [
     // top-left
     {
-      top: `calc(50% - ${half}px + ${offset}px)`,
-      left: `calc(50% - ${half}px + ${offset}px)`,
+      top: `calc(50% - ${halfH}px + ${offset}px)`,
+      left: `calc(50% - ${halfW}px + ${offset}px)`,
       borderTop: `${stroke}px solid ${color}`,
       borderLeft: `${stroke}px solid ${color}`,
     },
     // top-right
     {
-      top: `calc(50% - ${half}px + ${offset}px)`,
-      right: `calc(50% - ${half}px + ${offset}px)`,
+      top: `calc(50% - ${halfH}px + ${offset}px)`,
+      right: `calc(50% - ${halfW}px + ${offset}px)`,
       borderTop: `${stroke}px solid ${color}`,
       borderRight: `${stroke}px solid ${color}`,
     },
     // bottom-left
     {
-      bottom: `calc(50% - ${half}px + ${offset}px)`,
-      left: `calc(50% - ${half}px + ${offset}px)`,
+      bottom: `calc(50% - ${halfH}px + ${offset}px)`,
+      left: `calc(50% - ${halfW}px + ${offset}px)`,
       borderBottom: `${stroke}px solid ${color}`,
       borderLeft: `${stroke}px solid ${color}`,
     },
     // bottom-right
     {
-      bottom: `calc(50% - ${half}px + ${offset}px)`,
-      right: `calc(50% - ${half}px + ${offset}px)`,
+      bottom: `calc(50% - ${halfH}px + ${offset}px)`,
+      right: `calc(50% - ${halfW}px + ${offset}px)`,
       borderBottom: `${stroke}px solid ${color}`,
       borderRight: `${stroke}px solid ${color}`,
     },
