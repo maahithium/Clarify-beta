@@ -56,16 +56,11 @@ export default function ScannerScreen() {
 
   /* ── Start scanner on mount ───────────────────────────────────────────── */
   useEffect(() => {
-    startScanner();
+    let isActive = true;
 
-    return () => {
-      stopScanner();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  function startScanner() {
-    const scanner = new Html5Qrcode("scanner-viewport");
+    const scanner = new Html5Qrcode("scanner-viewport", {
+      formatsToSupport: FORMATS_TO_SUPPORT,
+    });
     html5QrcodeRef.current = scanner;
 
     scanner
@@ -75,12 +70,18 @@ export default function ScannerScreen() {
           fps: 10,
           qrbox: { width: scanBoxWidth, height: scanBoxHeight },
           aspectRatio: 1.333,
-          formatsToSupport: FORMATS_TO_SUPPORT,
         },
-        onScanSuccess,
+        (decodedText) => {
+          if (isActive) onScanSuccess(decodedText);
+        },
         () => {} // ignore scan errors (partial reads etc.)
       )
       .then(() => {
+        if (!isActive) {
+          // Component unmounted while scanner was starting (React StrictMode)
+          scanner.stop().then(() => scanner.clear()).catch(() => {});
+          return;
+        }
         setStatus("ready");
         // Check torch support
         try {
@@ -97,6 +98,7 @@ export default function ScannerScreen() {
         }
       })
       .catch((err) => {
+        if (!isActive) return;
         if (
           err &&
           (String(err).includes("Permission") ||
@@ -108,7 +110,17 @@ export default function ScannerScreen() {
           setStatus("error");
         }
       });
-  }
+
+    return () => {
+      isActive = false;
+      try {
+        scanner.stop().then(() => scanner.clear()).catch(() => {});
+      } catch {
+        // Scanner not yet in scanning state — cleanup is handled in .then() above
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function stopScanner() {
     try {
