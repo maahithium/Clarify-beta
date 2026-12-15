@@ -2,7 +2,7 @@
 
 [Maahith Malhotra — engineering portfolio](https://github.com/maahithium)
 
-[Review the credential-safe local AI implementation](https://github.com/maahithium/Clarify-beta/pull/22). The review branch has passed automated adapter tests and a production build; the public deployment is not changed by that branch.
+[Review the authenticated AI backend candidate](https://github.com/maahithium/Clarify-beta/pull/23) · [Passing integration checks](https://github.com/maahithium/Clarify-beta/actions/runs/49581790122). The candidate has passed a clean dependency install, automated tests, a build and isolated Firestore emulator checks. It has not been merged or deployed; live hosting and actual application rules remain unverified.
 
 Clarify is a web application prototype designed to help people in the UK understand how to dispose of individual packaging components rather than treating a product as a single recyclable item.
 
