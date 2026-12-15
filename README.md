@@ -1,91 +1,69 @@
-# Clarify
+# Clarify — packaging recycling guidance
 
-<p align="center">
-  <img src="public/hero.png" alt="Clarify logo" width="140" />
-</p>
+Clarify is a web application prototype designed to help people in the UK understand how to dispose of individual packaging components rather than treating a product as a single recyclable item.
 
-**Know what goes where.** Clarify is a recycling guidance web app that helps UK users identify the correct disposal method for every piece of product packaging.
+## What it demonstrates
 
-## Screenshots
+| Feature | Engineering approach |
+|---|---|
+| Barcode scanning | Camera-based product identification using html5-qrcode |
+| Product search | Firestore-backed prefix search |
+| Packaging breakdown | Component-level disposal categories and contextual guidance |
+| Localisation | Postcode-based recycling guidance |
+| AI assistance | Gemini integration for supplementary guidance |
+| Content management | Firebase Authentication and an administration interface |
 
-| Screen | Description |
-|--------|-------------|
-| **Home** | Search bar and barcode-scan shortcut; recent items listed below. |
-| **Scanner** | Full-screen camera viewfinder with animated scan line and torch toggle. |
-| **Result** | Per-component breakdown showing ♻️ RECYCLABLE, ⚠️ CHECK LOCALLY or 🗑 GENERAL WASTE. |
-| **Admin** | Google-authenticated panel to review community submissions and edit recycling rules. |
+## Architecture
 
-## Features
-
-- 📷 **Barcode scanner** — scan any product to get instant recycling guidance
-- 🔍 **Product search** — find products by name with real-time Firestore search
-- ♻️ **Packaging breakdown** — per-component status: RECYCLABLE, CHECK_LOCALLY, or GENERAL_WASTE
-- 🤖 **AI hints** — Gemini-powered tips and unknown barcode suggestions
-- 📍 **Postcode localisation** — guidance tailored to your UK council
-- 🛡️ **Admin panel** — review community submissions and manage recycling rules
-
-## Tech Stack
-
-- React 18 + Vite
-- Tailwind CSS 3
-- React Router DOM 6
-- Firebase 11 (Firestore + Auth)
-- Gemini 2.0 Flash API
-- html5-qrcode (CDN)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- A Firebase project with Firestore and Google Auth enabled
-- A Gemini API key (Google AI Studio)
-
-### Environment Variables
-
-Create a `.env.local` file in the project root:
-
-```env
-VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
-
-VITE_GEMINI_API_KEY=your_gemini_key
+```mermaid
+flowchart LR
+    A[Barcode scan or text search] --> B[React interface]
+    B --> C[Firestore product data]
+    C --> D[Packaging components and rules]
+    D --> E[Recycling guidance]
+    B -. Optional AI assistance .-> F[Gemini integration]
+    G[Authenticated admin interface] --> C
 ```
 
-Without these variables the app will still run but Firebase and Gemini features will not function.
+## Explore the source
 
-### Install & Run
+- [Scanner interface](src/screens/ScannerScreen.jsx)
+- [Product search](src/screens/HomeScreen.jsx)
+- [Results and packaging breakdown](src/screens/ResultScreen.jsx)
+- [Administration interface](src/screens/AdminScreen.jsx)
+- [Firebase configuration](src/firebase.js)
+- [Sample data](src/seedDatabase.js)
 
-```bash
-npm install
-npm run dev       # development server
-npm run build     # production build
-npm run preview   # preview production build
+## Technology
+
+JavaScript, React 18, Vite, Tailwind CSS, React Router, Firebase Authentication, Cloud Firestore and html5-qrcode. Deployment configuration is included for Cloudflare and Vercel.
+
+## Local development
+
+Use a maintained Node.js LTS release compatible with the Vite version in package.json.
+
+```sh
+git clone https://github.com/maahith06/Clarify-beta.git
+cd Clarify-beta
+npm ci
+npm run dev
 ```
 
-### Database Seeding
+For a local Firebase-backed demonstration, create a dedicated development Firebase project, enable Firestore and Google sign-in, and copy the Firebase placeholders from .env.example into .env.local. Configure restrictive Firestore rules before connecting the application. Use a test database, not production data.
 
-On first load, the app automatically seeds Firestore with 15 materials, 15 UK recycling rules, and 5 sample products (Coca-Cola, Heinz Beans, Fairy, Kellogg's Corn Flakes, Tropicana).
+```sh
+npm run lint
+npm run build
+```
 
-### Admin Panel
+## Security and deployment limitations
 
-Navigate to `/#/admin`. Sign in with a Google account. To grant admin access, create a document in the Firestore `admins` collection with the user's email address as the document ID.
+**Do not configure a private Gemini API key in the existing VITE_GEMINI_API_KEY variable for a public deployment.** Vite exposes VITE_ variables to browser code, and the current Gemini integration makes requests directly from the client. Leave this integration unconfigured until it is moved to an authenticated, rate-limited server endpoint. Rotate any key previously included in a public build.
 
-## Design System
+Firebase web configuration is not a substitute for database access control. Firestore rules must enforce permissions independently of UI checks. Review the administrative and seeding workflows before deploying with real data.
 
-| Token | Value |
-|-------|-------|
-| Primary Teal | `#1A7A6E` |
-| Recyclable Green | `#2D7A3A` |
-| Amber (Check Locally) | `#B45309` |
-| Waste Red | `#B91C1C` |
-| Page background | `#F8FAFB` |
-| Font | Inter (Google Fonts) |
+The app is a prototype. Recycling rules vary by local authority; users should verify guidance against their council's current instructions. AI suggestions are supplementary and should not be treated as authoritative.
 
-## Disclaimer
+## Status
 
-All recycling guidance is informational. Verify with your local council for definitive advice.
+Source code is available for technical evaluation. A fresh build, end-to-end tests and a complete security review are required before a production deployment.
