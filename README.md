@@ -43,7 +43,7 @@ JavaScript, React 18, Vite, Tailwind CSS, React Router, Firebase Authentication,
 Use a maintained Node.js LTS release compatible with the Vite version in package.json.
 
 ```sh
-git clone https://github.com/maahith06/Clarify-beta.git
+git clone https://github.com/maahithium/Clarify-beta.git
 cd Clarify-beta
 npm ci
 npm run dev
@@ -67,3 +67,7 @@ The app is a prototype. Recycling rules vary by local authority; users should ve
 ## Status
 
 Source code is available for technical evaluation. A fresh build, end-to-end tests and a complete security review are required before a production deployment.
+
+## Review branch: AI credential boundary
+
+The browser client targets a same-origin POST /api/recycling-advice endpoint. It no longer reads a provider API key. The endpoint is deliberately not implemented in this branch; optional AI advice remains unavailable until a secure backend is configured. Before enabling it, use bounded task-specific input, authentication or abuse controls appropriate for the public workflow, rate and spending limits, validated responses and server-side secret storage. Rotate any key previously exposed in a browser bundle. Core recycling functionality remains separate from the optional AI feature.
