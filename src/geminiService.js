@@ -1,52 +1,29 @@
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
-
-const ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
-
-/** Timeout in milliseconds for Gemini API requests. */
+// Optional AI assistance: provider credentials belong exclusively on the server.
+const ENDPOINT = "/api/recycling-advice";
 const REQUEST_TIMEOUT_MS = 15_000;
 
-/**
- * Call the Gemini 2.0 Flash API with a text prompt.
- * @param {string} prompt
- * @returns {Promise<string>} The text response from the model.
- */
 export async function callGemini(prompt) {
-  if (!API_KEY) {
-    throw new Error("Gemini API key not configured.");
+  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000) {
+    throw new Error("Invalid recycling advice request.");
   }
-
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
   try {
-    const response = await fetch(`${ENDPOINT}?key=${API_KEY}`, {
+    const response = await fetch(ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [{ text: prompt }],
-          },
-        ],
-      }),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ prompt }),
+      credentials: "same-origin",
       signal: controller.signal,
     });
-
-    if (!response.ok) {
-      const errText = await response.text().catch(() => "");
-      throw new Error(`Gemini API error ${response.status}: ${errText}`);
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
+      throw new Error("AI advice unavailable.");
     }
-
     const data = await response.json();
-    const text =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ?? null;
-
-    if (!text) {
-      throw new Error("No text in Gemini response.");
+    if (typeof data.text !== "string" || !data.text.trim()) {
+      throw new Error("AI advice unavailable.");
     }
-
-    return text;
+    return data.text;
   } finally {
     clearTimeout(timeoutId);
   }
