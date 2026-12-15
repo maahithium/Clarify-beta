@@ -1,5 +1,9 @@
 # Clarify — packaging recycling guidance
 
+[Maahith Malhotra — engineering portfolio](https://github.com/maahithium)
+
+[Review the credential-safe local AI implementation](https://github.com/maahithium/Clarify-beta/pull/22). The review branch has passed automated adapter tests and a production build; the public deployment is not changed by that branch.
+
 Clarify is a web application prototype designed to help people in the UK understand how to dispose of individual packaging components rather than treating a product as a single recyclable item.
 
 ## What it demonstrates
