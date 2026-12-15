@@ -10,3 +10,7 @@ This candidate is deliberately disabled. It supports an allow-listed demonstrati
 6. Enable only for the intended test environment after all checks. Rotate previously exposed browser keys. Keep a rapid disable switch.
 
 Reference: [Firebase ID token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens), [Firestore transactions](https://firebase.google.com/docs/firestore/manage-data/transactions), [Vercel Node.js functions](https://vercel.com/docs/functions/runtimes/node-js).
+
+## Isolated emulator verification
+
+The repository includes a deliberately deny-all **test-only** Firestore ruleset. Run the CI emulator job to exercise concurrent quota transactions, UTC rollover, exhaustion and authenticated/unauthenticated client access. This is not a replacement for the actual application rules: do not deploy this rules file, and test the real merged rules in a separate cloud preview before enabling hosted AI.

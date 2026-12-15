@@ -3,7 +3,7 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { createHash } from "node:crypto";
+import { reserveQuota } from "../server/quota.mjs";
 import { createAdvice } from "../server/advice.mjs";
 import { handleAdvice } from "../server/gateway.mjs";
 
@@ -27,22 +27,7 @@ function dependencies() {
     verify: token => getAuth(app).verifyIdToken(token, true),
     // Reserve both counters atomically before making a provider call.
     // Failed provider calls consume the reservation. No process-local reset can restore it.
-    reserve: uid => {
-      const day = new Date().toISOString().slice(0,10);
-      const digest = createHash("sha256").update(uid).digest("hex");
-      const global = db.collection("serverAiQuota").doc("global-" + day);
-      const user = db.collection("serverAiQuota").doc("user-" + day + "-" + digest);
-      return db.runTransaction(async tx => {
-        const [g,u] = await Promise.all([tx.get(global),tx.get(user)]);
-        const gc = g.exists ? g.get("count") : 0;
-        const uc = u.exists ? u.get("count") : 0;
-        if (!Number.isSafeInteger(gc) || !Number.isSafeInteger(uc) || gc < 0 || uc < 0) return false;
-        if (gc >= 30 || uc >= 5) return false;
-        tx.set(global,{count:gc+1,day});
-        tx.set(user,{count:uc+1,day});
-        return true;
-      });
-    },
+    reserve: uid => reserveQuota(db, uid),
     advise: createAdvice({key:CONFIG.GEMINI_API_KEY,model:CONFIG.GEMINI_MODEL,maxCalls:1}),
   };
 }
