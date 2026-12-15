@@ -56,18 +56,16 @@ npm run lint
 npm run build
 ```
 
-## Security and deployment limitations
+## Optional local AI demonstration
 
-**Do not configure a private Gemini API key in the existing VITE_GEMINI_API_KEY variable for a public deployment.** Vite exposes VITE_ variables to browser code, and the current Gemini integration makes requests directly from the client. Leave this integration unconfigured until it is moved to an authenticated, rate-limited server endpoint. Rotate any key previously included in a public build.
+AI tips run through a loopback-only Vite development middleware, not a public endpoint. Set GEMINI_API_KEY and GEMINI_MODEL in your local server environment (never use a VITE_ prefix). Run npm run dev on its default loopback address and port 5173. Without configuration, ordinary recycling functionality remains available; AI tips fail closed. Barcode identity is not guessed by AI.
 
-Firebase web configuration is not a substitute for database access control. Firestore rules must enforce permissions independently of UI checks. Review the administrative and seeding workflows before deploying with real data.
+The local adapter validates structured inputs, limits request size, allows one upstream call at a time and caps upstream calls at 20 per server process. This is a development safeguard, not a production rate limiter or billing guarantee. Never expose or tunnel the development server. No AI provider key is required for the automated tests.
 
-The app is a prototype. Recycling rules vary by local authority; users should verify guidance against their council's current instructions. AI suggestions are supplementary and should not be treated as authoritative.
+Run npm test and npm run build. Live provider behaviour requires a separately configured key and model.
 
-## Status
+## Production limitations
 
-Source code is available for technical evaluation. A fresh build, end-to-end tests and a complete security review are required before a production deployment.
+A public AI endpoint still requires verified identity or suitable abuse protection, distributed quotas, provider budget controls and deployment testing. Static deployment does not include this middleware. Rotate any provider key previously bundled in browser code. Firebase rules must enforce authorisation independently of UI checks. Use a test database and verify council guidance locally.
 
-## Review branch: AI credential boundary
-
-The browser client targets a same-origin POST /api/recycling-advice endpoint. It no longer reads a provider API key. The endpoint is deliberately not implemented in this branch; optional AI advice remains unavailable until a secure backend is configured. Before enabling it, use bounded task-specific input, authentication or abuse controls appropriate for the public workflow, rate and spending limits, validated responses and server-side secret storage. Rotate any key previously exposed in a browser bundle. Core recycling functionality remains separate from the optional AI feature.
+Prototype; no production readiness or complete historical secret scan is claimed.

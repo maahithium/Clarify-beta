@@ -1,30 +1,20 @@
-// Optional AI assistance: provider credentials belong exclusively on the server.
-const ENDPOINT = "/api/recycling-advice";
-const REQUEST_TIMEOUT_MS = 15_000;
-
-export async function callGemini(prompt) {
-  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 8000) {
-    throw new Error("Invalid recycling advice request.");
-  }
+// Optional local-only AI assistance. No provider key in the browser.
+export async function callGemini(input) {
+  if (input?.type === "barcode") return JSON.stringify({ name: null });
+  if (input?.type !== "tip") throw new Error("Invalid advice request.");
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
-    const response = await fetch(ENDPOINT, {
+    const response = await fetch("/api/recycling-advice", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify(input),
       credentials: "same-origin",
       signal: controller.signal,
     });
-    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
-      throw new Error("AI advice unavailable.");
-    }
+    if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw new Error("AI advice unavailable.");
     const data = await response.json();
-    if (typeof data.text !== "string" || !data.text.trim()) {
-      throw new Error("AI advice unavailable.");
-    }
+    if (typeof data.text !== "string" || !data.text.trim()) throw new Error("AI advice unavailable.");
     return data.text;
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  } finally { clearTimeout(timeoutId); }
 }

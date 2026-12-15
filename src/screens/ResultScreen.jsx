@@ -406,12 +406,13 @@ export default function ResultScreen() {
     const timer = setTimeout(async () => {
       setGeminiLoading(true);
       try {
-        const summary = components
-          .map((c) => `${c.name} (${c.materialName}): ${c.status}`)
-          .join(", ");
-        const hint = await callGemini(
-          `Give a single helpful recycling tip (max 2 sentences, plain text, no markdown) for a product called "${product.name}" whose packaging includes: ${summary}. Focus on the most impactful action the user can take.`
-        );
+        const hint = await callGemini({
+          type: "tip",
+          product: product.name,
+          components: components.slice(0, 12).map((c) => ({
+            name: c.name, material: c.materialName, status: c.status,
+          })),
+        });
         setGeminiHint(hint.trim());
       } catch {
         // Silent fail
@@ -426,9 +427,7 @@ export default function ResultScreen() {
   useEffect(() => {
     if (!isNotFound || !barcode) return;
     setAiLoading(true);
-    callGemini(
-      `A user scanned barcode ${barcode}. Based on common UK products, what product might this barcode belong to? Respond with ONLY a JSON object in this exact format, nothing else: {"name": "product name", "brand": "brand name", "category": "category", "confidence": "low|medium|high"} If you genuinely do not know, return: {"name": null}`
-    )
+    callGemini({ type: "barcode", barcode })
       .then((text) => {
         try {
           const jsonMatch = text.match(/\{[\s\S]*\}/);
