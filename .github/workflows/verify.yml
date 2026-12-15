@@ -1,0 +1,30 @@
+name: Verify hosted AI candidate
+on:
+  push:
+    branches: ['portfolio/hosted-ai-review']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - run: node --input-type=module -e "await import('./api/recycling-advice.js')"
+      - run: npm run build
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          assert all('VITE_GEMINI_API_KEY' not in p.read_text(errors='ignore') for p in Path('dist').rglob('*.js'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-package-lock
+          path: package-lock.json

@@ -1,9 +1,5 @@
 # Clarify — packaging recycling guidance
 
-[Maahith Malhotra — engineering portfolio](https://github.com/maahithium)
-
-[Review the credential-safe local AI implementation](https://github.com/maahithium/Clarify-beta/pull/22). The review branch has passed automated adapter tests and a production build; the public deployment is not changed by that branch.
-
 Clarify is a web application prototype designed to help people in the UK understand how to dispose of individual packaging components rather than treating a product as a single recyclable item.
 
 ## What it demonstrates
@@ -60,14 +56,22 @@ npm run lint
 npm run build
 ```
 
-## Security and deployment limitations
+## Optional local AI demonstration
 
-**Do not configure a private Gemini API key in the existing VITE_GEMINI_API_KEY variable for a public deployment.** Vite exposes VITE_ variables to browser code, and the current Gemini integration makes requests directly from the client. Leave this integration unconfigured until it is moved to an authenticated, rate-limited server endpoint. Rotate any key previously included in a public build.
+AI tips run through a loopback-only Vite development middleware, not a public endpoint. Set GEMINI_API_KEY and GEMINI_MODEL in your local server environment (never use a VITE_ prefix). Run npm run dev on its default loopback address and port 5173. Without configuration, ordinary recycling functionality remains available; AI tips fail closed. Barcode identity is not guessed by AI.
 
-Firebase web configuration is not a substitute for database access control. Firestore rules must enforce permissions independently of UI checks. Review the administrative and seeding workflows before deploying with real data.
+The local adapter validates structured inputs, limits request size, allows one upstream call at a time and caps upstream calls at 20 per server process. This is a development safeguard, not a production rate limiter or billing guarantee. Never expose or tunnel the development server. No AI provider key is required for the automated tests.
 
-The app is a prototype. Recycling rules vary by local authority; users should verify guidance against their council's current instructions. AI suggestions are supplementary and should not be treated as authoritative.
+Run npm test and npm run build. Live provider behaviour requires a separately configured key and model.
 
-## Status
+## Production limitations
 
-Source code is available for technical evaluation. A fresh build, end-to-end tests and a complete security review are required before a production deployment.
+A public AI endpoint still requires verified identity or suitable abuse protection, distributed quotas, provider budget controls and deployment testing. Static deployment does not include this middleware. Rotate any provider key previously bundled in browser code. Firebase rules must enforce authorisation independently of UI checks. Use a test database and verify council guidance locally.
+
+Prototype; no production readiness or complete historical secret scan is claimed.
+
+## Hosted AI candidate (Vercel, disabled by default)
+
+The hosted function requires an explicit enable switch, exact same-site origin, Firebase ID token verification including revocation, a verified email, an operator-maintained UID allow-list and atomic Firestore daily quotas (5 requests per user, 30 globally). Failed provider requests consume quota. Cloudflare static deployments do not expose this function. Local AI remains loopback-only.
+
+Before enabling, use a dedicated test Firebase project, restrict service-account privileges, confirm the database rules deny every client read/write to serverAiQuota (including broad wildcard grants), verify atomic quota behaviour in that environment, set provider-side budget limits, test Vercel preview routing and rotate any previously exposed browser credential. The variables ENABLE_HOSTED_AI, AI_ORIGIN, AI_ALLOWED_UIDS, AI_FIREBASE_SERVICE_ACCOUNT, GEMINI_API_KEY and GEMINI_MODEL are server-only. Never commit their values. Do not enable in production until these checks pass. No live credentials or external services are needed for unit tests. See docs/hosted-ai.md.
