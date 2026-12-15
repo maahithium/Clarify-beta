@@ -43,7 +43,7 @@ JavaScript, React 18, Vite, Tailwind CSS, React Router, Firebase Authentication,
 Use a maintained Node.js LTS release compatible with the Vite version in package.json.
 
 ```sh
-git clone https://github.com/maahith06/Clarify-beta.git
+git clone https://github.com/maahithium/Clarify-beta.git
 cd Clarify-beta
 npm ci
 npm run dev
