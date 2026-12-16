@@ -32,7 +32,8 @@ flowchart LR
 - [Results and packaging breakdown](src/screens/ResultScreen.jsx)
 - [Administration interface](src/screens/AdminScreen.jsx)
 - [Firebase configuration](src/firebase.js)
-- [Sample data](src/seedDatabase.js)
+- [Firestore security rules](firestore.rules) and [their tests](tests/firestore-rules.emulator.mjs)
+- [Starter catalogue](scripts/seed-data.mjs) and [seed script](scripts/seed.mjs)
 
 ## Technology
 
@@ -49,12 +50,30 @@ npm ci
 npm run dev
 ```
 
-For a local Firebase-backed demonstration, create a dedicated development Firebase project, enable Firestore and Google sign-in, and copy the Firebase placeholders from .env.example into .env.local. Configure restrictive Firestore rules before connecting the application. Use a test database, not production data.
+For a local Firebase-backed demonstration, create a dedicated development Firebase project, enable Firestore and Google sign-in, and copy the Firebase placeholders from .env.example into .env.local. Deploy [firestore.rules](firestore.rules) and seed the catalogue with `node scripts/seed.mjs --project <id>`. Use a test database, not production data.
 
 ```sh
 npm run lint
+npm test             # server unit tests
+npm run test:rules   # Firestore rules and seed script, in the emulator (needs Java)
 npm run build
 ```
+
+## Data access rules
+
+[firestore.rules](firestore.rules) enforces access on the server, independently of the UI:
+
+| Collection | Read | Write |
+|---|---|---|
+| `materials`, `recycling_rules`, `products`, `barcodes`, `packaging_components` | Anyone | Admins only |
+| `product_submissions` | Admins only | Anyone can create one, in the exact shape the app sends (`status: "pending"`, a current timestamp, bounded strings, numeric barcode). Admins can only move a pending submission to approved or rejected. |
+| `flags` | Admins only | Anyone can create one; nobody can edit it |
+| `admins/{email}` | A signed-in user with a verified email, for their own entry only | Nobody (managed in the console) |
+| `serverAiQuota` | Nobody | Nobody (the server's Admin SDK bypasses rules) |
+
+An admin is a signed-in user whose verified email has a document in `admins`. The 22 emulator tests cover allowed and denied cases for each rule and the seed script. Two deliberate rule mutations were each caught by a failing test.
+
+The browser used to seed the catalogue on every page load. That required public write access and delayed first render by up to 5 seconds. Seeding now runs from `scripts/seed.mjs` with the Admin SDK and deterministic document IDs, so rerunning it does not create duplicates.
 
 ## Optional local AI demonstration
 

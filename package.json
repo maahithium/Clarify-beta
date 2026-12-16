@@ -9,20 +9,23 @@
     "lint": "eslint .",
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
-    "test": "node --test server/*.test.mjs"
+    "test": "node --test server/*.test.mjs",
+    "test:rules": "npx --yes firebase-tools@14.16.0 emulators:exec --project demo-clarify-rules --config firebase.json --only firestore \"node --test --test-concurrency=1 tests/firestore-rules.emulator.mjs tests/seed.emulator.mjs\"",
+    "seed:emulator": "FIRESTORE_EMULATOR_HOST=127.0.0.1:9180 node scripts/seed.mjs --project demo-clarify-rules"
   },
   "dependencies": {
     "@vercel/speed-insights": "^2.0.0",
     "firebase": "^11.2.0",
+    "firebase-admin": "14.6.0",
     "html5-qrcode": "^2.3.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.28.0",
-    "firebase-admin": "14.6.0"
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.29.1",
     "@eslint/js": "^9.39.4",
+    "@firebase/rules-unit-testing": "^4.0.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.0",

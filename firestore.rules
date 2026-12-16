@@ -1,0 +1,101 @@
+rules_version = '2';
+
+// Clarify production rules.
+// - The product catalogue is public to read and only admins can change it.
+// - Anyone can submit a product suggestion or a data-quality flag, but only
+//   in the exact shape the app sends; only admins can read or review them.
+// - Admins are listed in /admins/{email}. That collection, and the server-side
+//   AI quota counters, cannot be written by any client.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return verifiedEmail()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    function boundedString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Client clocks drift; accept timestamps within five minutes of the server.
+    function recent(value) {
+      return value is timestamp
+        && value > request.time - duration.value(5, 'm')
+        && value < request.time + duration.value(5, 'm');
+    }
+
+    function validBarcode(value) {
+      return value is string && value.matches('^[0-9]{0,14}$');
+    }
+
+    // ── Public catalogue ────────────────────────────────────────────────
+    match /materials/{slug} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /recycling_rules/{ruleId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /barcodes/{barcode} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /packaging_components/{componentId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ── User contributions ──────────────────────────────────────────────
+    match /product_submissions/{submissionId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'brand', 'category', 'barcode', 'status', 'submittedAt'])
+        && request.resource.data.keys().hasAll(['name', 'brand', 'category', 'barcode', 'status', 'submittedAt'])
+        && boundedString(request.resource.data.name, 1, 200)
+        && boundedString(request.resource.data.brand, 0, 100)
+        && boundedString(request.resource.data.category, 1, 50)
+        && validBarcode(request.resource.data.barcode)
+        && request.resource.data.status == 'pending'
+        && recent(request.resource.data.submittedAt);
+      allow read, delete: if isAdmin();
+      // Admins only move a pending submission to approved or rejected.
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['approved', 'rejected']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'approvedAt', 'rejectedAt']);
+    }
+
+    match /flags/{flagId} {
+      allow create: if request.resource.data.keys().hasOnly(['productId', 'reason', 'submittedAt'])
+        && request.resource.data.keys().hasAll(['productId', 'reason', 'submittedAt'])
+        && boundedString(request.resource.data.productId, 1, 128)
+        && boundedString(request.resource.data.reason, 1, 1000)
+        && recent(request.resource.data.submittedAt);
+      allow read, delete: if isAdmin();
+      allow update: if false;
+    }
+
+    // ── Access control and server state ─────────────────────────────────
+    match /admins/{email} {
+      // A signed-in user may only check whether they themselves are an admin.
+      allow get: if verifiedEmail() && request.auth.token.email == email;
+      allow list, write: if false;
+    }
+
+    match /serverAiQuota/{document=**} {
+      allow read, write: if false; // Firebase Admin on the server bypasses rules.
+    }
+  }
+}
