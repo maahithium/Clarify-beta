@@ -1,14 +1,6 @@
-import {
-  collection,
-  getDocs,
-  addDoc,
-  doc,
-  setDoc,
-  query,
-  limit,
-} from "firebase/firestore";
+// Starter catalogue written by scripts/seed.mjs. Not shipped to the browser.
 
-const MATERIALS = [
+export const MATERIALS = [
   { slug: "pet-plastic",   name: "PET Plastic",    description: "Clear plastic bottles and trays" },
   { slug: "hdpe-plastic",  name: "HDPE Plastic",   description: "Milk bottles, detergent bottles" },
   { slug: "pp-plastic",    name: "PP Plastic",     description: "Yoghurt pots, bottle caps" },
@@ -26,7 +18,7 @@ const MATERIALS = [
   { slug: "wax-paper",     name: "Wax Paper",      description: "Wax-coated paper" },
 ];
 
-const RECYCLING_RULES = [
+export const RECYCLING_RULES = [
   {
     materialSlug: "pet-plastic",
     regionCode: "GB",
@@ -149,7 +141,7 @@ const RECYCLING_RULES = [
   },
 ];
 
-const PRODUCTS = [
+export const PRODUCTS = [
   {
     name: "Coca-Cola 500ml Bottle",
     brand: "Coca-Cola",
@@ -511,62 +503,3 @@ const PRODUCTS = [
     ],
   },
 ];
-
-/**
- * Seed the Firestore database with starter data if the materials collection is empty.
- * @param {import('firebase/firestore').Firestore} db
- */
-export async function seedDatabase(db) {
-  try {
-    // Check if materials collection already has data
-    const materialsSnap = await getDocs(query(collection(db, "materials"), limit(1)));
-    if (!materialsSnap.empty) {
-      // Already seeded
-      return;
-    }
-
-    // --- Seed materials ---
-    for (const mat of MATERIALS) {
-      await setDoc(doc(db, "materials", mat.slug), {
-        slug: mat.slug,
-        name: mat.name,
-        description: mat.description,
-      });
-    }
-
-    // --- Seed recycling rules ---
-    for (const rule of RECYCLING_RULES) {
-      await addDoc(collection(db, "recycling_rules"), rule);
-    }
-
-    // --- Seed products + barcodes + components ---
-    for (const product of PRODUCTS) {
-      const { components, barcode, ...productData } = product;
-
-      const productRef = await addDoc(collection(db, "products"), {
-        ...productData,
-        nameLower: productData.name.toLowerCase(),
-        createdAt: new Date(),
-      });
-
-      // Write barcode lookup
-      await setDoc(doc(db, "barcodes", barcode), {
-        productId: productRef.id,
-        barcode,
-      });
-
-      // Write packaging components
-      for (const component of components) {
-        await addDoc(collection(db, "packaging_components"), {
-          productId: productRef.id,
-          ...component,
-        });
-      }
-    }
-
-    console.log("Clarify: database seeded successfully.");
-  } catch (err) {
-    // Seed failures are non-fatal — the app should still work
-    console.warn("Clarify: database seeding skipped or failed.", err);
-  }
-}
